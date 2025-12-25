@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMCHICK - Menu Lengkap & Galeri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #e63946; --dark: #1d3557; --bg: #f8f9fa; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: #333; scroll-behavior: smooth; padding-bottom: 100px; }
+        
+        header { 
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://i0.wp.com/i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/13e7181d-5c17-44ad-9b03-2b42d93f2cf1.jpg');
+            background-size: cover; background-position: center; height: 50vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        header h1 { font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 10px; }
+
+        nav { background: white; padding: 15px; display: flex; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        nav a { text-decoration: none; color: var(--dark); margin: 0 15px; font-weight: 600; }
+
+        .container { max-width: 1200px; margin: auto; padding: 40px 20px; }
+        .section-title { text-align: center; margin-bottom: 40px; font-size: 2.5rem; color: var(--dark); }
+
+        /* SLIDER GALERI */
+        .slider-wrapper { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 20px; scrollbar-width: none; }
+        .slider-wrapper::-webkit-scrollbar { display: none; }
+        .slide-item { flex: 0 0 85%; scroll-snap-align: center; border-radius: 20px; overflow: hidden; height: 350px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        @media (min-width: 768px) { .slide-item { flex: 0 0 45%; } }
+        .slide-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .slide-item:hover img { transform: scale(1.05); }
+
+        /* MENU GRID */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; position: relative; }
+        .card:hover { transform: translateY(-10px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; }
+        .card-content { padding: 20px; text-align: center; }
+        .price { color: var(--primary); font-weight: 700; font-size: 1.3rem; display: block; margin: 10px 0; }
+
+        /* BUTTONS */
+        .add-btn { background: var(--dark); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-family: 'Poppins'; }
+        .add-btn:hover { background: var(--primary); }
+
+        /* FLOATING CART BAR */
+        #cart-bar { 
+            position: fixed; bottom: 0; left: 0; right: 0; 
+            background: white; padding: 20px; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); 
+            display: none; justify-content: space-between; align-items: center; z-index: 2000;
+        }
+        .btn-wa { background: #25d366; color: white; padding: 12px 25px; border-radius: 30px; text-decoration: none; font-weight: bold; }
+
+        .footer { text-align: center; padding: 40px; background: var(--dark); color: white; }
+        /* Animasi Muncul (Fade In Up) */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Efek Halus pada Kartu */
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efek membal (bounce) */
+    position: relative;
+    animation: fadeInUp 0.6s ease backwards; /* Animasi saat loading */
+}
+
+/* Hover effect yang lebih modern */
+.card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+/* Staggered Animation (Kartu muncul bergantian) */
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+.card:nth-child(4) { animation-delay: 0.4s; }
+
+/* Desain Floating Cart yang lebih modern */
+#cart-bar { 
+    position: fixed; 
+    bottom: 20px; /* Jarak dari bawah agar melayang */
+    left: 50%;
+    transform: translateX(-50%); /* Rata tengah */
+    width: 90%;
+    max-width: 600px;
+    background: rgba(255, 255, 255, 0.95); 
+    backdrop-filter: blur(10px); /* Efek kaca transparan */
+    padding: 15px 25px; 
+    border-radius: 50px; /* Bentuk kapsul */
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+    display: none; 
+    justify-content: space-between; 
+    align-items: center; 
+    z-index: 2000;
+    border: 1px solid rgba(255,255,255,0.3);
+    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideUp {
+    from { bottom: -100px; opacity: 0; }
+    to { bottom: 20px; opacity: 1; }
+}
+
+/* Animasi Tombol saat diklik */
+.add-btn:active {
+    transform: scale(0.9);
+}
+
+/* Smooth Scrolling untuk Navigasi */
+html {
+    scroll-behavior: smooth;
+}
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SAMCHICK</h1>
+    <p>Lezatnya Sampai ke Tulang, Harga Tetap Tenang</p>
+</header>
+
+<nav>
+    <a href="#">Beranda</a>
+    <a href="#galeri">Galeri</a>
+    <a href="#menu">Menu</a>
+</nav>
+
+<div class="container" id="galeri">
+    <h2 class="section-title">Suasana Toko Kami</h2>
+    <div class="slider-wrapper">
+        <div class="slide-item"><img src="Cuplikan layar 2025-12-25 142829.png" alt="Suasana"></div>
+        <div class="slide-item"><img src="Cuplikan layar 2025-12-25 142915.png" alt="Pelayanan"></div>
+        <div class="slide-item"><img src="Cuplikan layar 2025-12-25 142933.png" alt="Dapur"></div>
+        <div class="slide-item"><img src="Cuplikan layar 2025-12-25 142950.png" alt="Dapur"></div>
+    </div>
+</div>
+
+<div class="container" id="menu">
+    <h2 class="section-title">Daftar Menu Kami</h2>
+    <div class="menu-grid">
+        <div class="card">
+    <img src="https://images.unsplash.com/photo-1707576517956-3d2095617619?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OTV8fGZyaWVkJTIwY2hpY2tlbnxlbnwwfHwwfHx8MA%3D%3D" alt="Ayam Penyet">
+    <div class="card-content">
+        <h3>Ayam Penyet Sambal Ijo</h3>
+        <p>Ayam goreng gurih dengan sambal ijo pedas mantap.</p>
+        <span class="price">Rp 15000</span>
+        <button class="add-btn" onclick="addToCart('Ayam Penyet Sambal Ijo', 15000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1700768400970-428c50bffc11?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OTR8fGZyaWVkJTIwY2hpY2tlbnxlbnwwfHwwfHx8MA%3D%3D" alt="Sayap Bakar">
+    <div class="card-content">
+        <h3>Sayap Bakar Madu</h3>
+        <p>Sayap ayam pilihan dengan olesan madu yang manis gurih.</p>
+        <span class="price">Rp 18000</span>
+        <button class="add-btn" onclick="addToCart('Sayap Bakar Madu', 18000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500" alt="Nasi Bakar">
+    <div class="card-content">
+        <h3>Nasi Bakar Ayam</h3>
+        <p>Nasi rempah dibungkus daun pisang berisi suwiran ayam.</p>
+        <span class="price">Rp 12000</span>
+        <button class="add-btn" onclick="addToCart('Nasi Bakar Ayam', 12000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1560684352-8497838a2229?w=500" alt="Ceker Mercon">
+    <div class="card-content">
+        <h3>Ceker Mercon</h3>
+        <p>Ceker ayam empuk dengan bumbu super pedas.</p>
+        <span class="price">Rp 10000</span>
+        <button class="add-btn" onclick="addToCart('Ceker Mercon', 10000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=500" alt="Es Teh Tarik">
+    <div class="card-content">
+        <h3>Es Teh Tarik</h3>
+        <p>Minuman teh susu yang creamy dan segar.</p>
+        <span class="price">Rp 8000</span>
+        <button class="add-btn" onclick="addToCart('Es Teh Tarik', 8000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500" alt="Donat Paha Ayam">
+    <div class="card-content">
+        <h3>Donat Paha Ayam</h3>
+        <p>Donat empuk dengan topping meses cokelat klasik.</p>
+        <span class="price">Rp 5000</span>
+        <button class="add-btn" onclick="addToCart('Donat Paha Ayam', 5000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=500" alt="Kentang Goreng">
+    <div class="card-content">
+        <h3>Kentang Goreng Keju</h3>
+        <p>Kentang goreng renyah dengan taburan bumbu keju.</p>
+        <span class="price">Rp 12000</span>
+        <button class="add-btn" onclick="addToCart('Kentang Goreng Keju', 12000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" alt="Salad">
+    <div class="card-content">
+        <h3>Salad Sayur Segar</h3>
+        <p>Pelengkap makan ayam agar lebih sehat.</p>
+        <span class="price">Rp 10000</span>
+        <button class="add-btn" onclick="addToCart('Salad Sayur Segar', 10000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1725210338021-aa5dfff76eae?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OTZ8fGZyaWVkJTIwY2hpY2tlbnxlbnwwfHwwfHx8MA%3D%3D" alt="Lemon Tea">
+    <div class="card-content">
+        <h3>Iced Lemon Tea</h3>
+        <p>Kesegaran teh lemon asli untuk penghilang dahaga.</p>
+        <span class="price">Rp 7000</span>
+        <button class="add-btn" onclick="addToCart('Iced Lemon Tea', 7000)">+ Tambah</button>
+    </div>
+</div>
+
+<div class="card">
+    <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500" alt="Milkshake">
+    <div class="card-content">
+        <h3>Milkshake Strawberry</h3>
+        <p>Susu kocok rasa strawberry dengan whipped cream.</p>
+        <span class="price">Rp 15000</span>
+        <button class="add-btn" onclick="addToCart('Milkshake Strawberry', 15000)">+ Tambah</button>
+    </div>
+</div>
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500" alt="Ayam Hemat">
+            <div class="card-content">
+                <h3>Ayam Hemat Krispi</h3>
+                <span class="price">Rp 10000</span>
+                <button class="add-btn" onclick="addToCart('Ayam Hemat Krispi', 10000)">+ Tambah</button>
+            </div>
+        </div>
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500" alt="Geprek">
+            <div class="card-content">
+                <h3>SuperGeprek Dada</h3>
+                <span class="price">Rp 23500</span>
+                <button class="add-btn" onclick="addToCart('SuperGeprek Dada', 23500)">+ Tambah</button>
+            </div>
+        </div>
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Burger">
+            <div class="card-content">
+                <h3>Chicken Burger XL</h3>
+                <span class="price">Rp 21000</span>
+                <button class="add-btn" onclick="addToCart('Chicken Burger XL', 21000)">+ Tambah</button>
+            </div>
+        </div>
+        </div>
+</div>
+
+<div id="cart-bar">
+    <div>
+        <strong>Total: <span id="total-price">Rp 0</span></strong>
+        <p style="font-size: 0.8rem; color: #666;" id="items-list">Belum ada pesanan</p>
+        <button onclick="resetCart()" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:0.8rem; text-decoration:underline; padding:0;">Hapus Semua</button>
+    </div>
+    <a href="#" id="wa-link" class="btn-wa" target="_blank">Pesan via WA</a>
+</div>
+
+<div class="footer">
+    <p>&copy; 2024 SAMCHICK.</p>
+</div>
+
+<script>
+    let cart = [];
+    let total = 0;
+
+    function addToCart(name, price) {
+        cart.push(name);
+        total += price;
+        
+        const cartBar = document.getElementById('cart-bar');
+        cartBar.style.display = 'flex';
+        
+        // Animasi angka berubah
+        document.getElementById('total-price').innerText = 'Rp ' + total.toLocaleString();
+        
+        // Ringkasan item (menampilkan jumlah unik agar tidak panjang)
+        let counts = {};
+        cart.forEach((x) => { counts[x] = (counts[x] || 0) + 1; });
+        let summary = Object.keys(counts).map(key => `${counts[key]}x ${key}`).join(', ');
+        
+        document.getElementById('items-list').innerText = summary;
+
+        updateWaLink();
+    }
+
+    // FUNGSI RESET PESANAN
+    function resetCart() {
+        if (confirm("Apakah Anda ingin menghapus semua pesanan?")) {
+            cart = [];
+            total = 0;
+            document.getElementById('cart-bar').style.display = 'none';
+            document.getElementById('total-price').innerText = 'Rp 0';
+            document.getElementById('items-list').innerText = 'Belum ada pesanan';
+        }
+    }
+
+    function updateWaLink() {
+        let phone = "628123456789"; // Ganti dengan nomor WhatsApp Anda
+        let text = `Halo SAMchick Bendosari,\n\nSaya mau pesan:\n- ${cart.join('\n- ')}\n\nTotal: Rp ${total.toLocaleString()}\n\nNama:\nAlamat:`;
+        let encodedText = encodeURIComponent(text);
+        document.getElementById('wa-link').href = `https://wa.me/${phone}?text=${encodedText}`;
+    }
+</script>
+
+</body>
+</html>
